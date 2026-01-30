@@ -1,0 +1,58 @@
+version: "3.9"
+
+services:
+
+  sentinel-frontend:
+    image: sharansc/sentinel-frontend
+    container_name: sentinel-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - reimbursement-service
+      - policy-management-service
+    restart: unless-stopped
+
+  tesseract:
+    image: ghcr.io/hertzg/tesseract-server
+    container_name: tesseract
+    ports:
+      - "8884:8884"
+    restart: unless-stopped
+
+  policy-management-service:
+    image: sharansc/policy-management-service
+    container_name: policy-management-service
+    env_file:
+      - .env
+    environment:
+      SERVER_PORT: 8080
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./ca.pem:/etc/ssl/certs/ca.pem:ro
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+  reimbursement-service:
+    image: sharansc/reimbursement-service
+    container_name: reimbursement-service
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      - policy-management-service
+      - tesseract
+    volumes:
+      - ./ca.pem:/etc/ssl/certs/ca.pem:ro
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
