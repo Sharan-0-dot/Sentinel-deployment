@@ -26,6 +26,8 @@ services:
       - .env
     environment:
       SERVER_PORT: 8080
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx320m"
+    mem_limit: 450m
     ports:
       - "8081:8080"
     volumes:
@@ -43,6 +45,10 @@ services:
     container_name: reimbursement-service
     env_file:
       - .env
+    environment:
+      SERVER_PORT: 8080
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx320m"
+    mem_limit: 450m
     ports:
       - "8080:8080"
     depends_on:
